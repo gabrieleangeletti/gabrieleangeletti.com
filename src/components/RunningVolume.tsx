@@ -57,7 +57,6 @@ const RunningVolume = ({ showHeading = true }: RunningVolumeProps) => {
         const startDate = now.subtract({ months: monthsBack });
 
         const { data, error } = await vo2Get(`athletes/${athleteId}/metrics/volume`, {
-          provider: "strava",
           frequency: "week",
           sport: ["running", "trail-running", ...crossTrainingSports],
           startDate: startDate.toString(),

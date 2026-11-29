@@ -137,9 +137,7 @@ const RunningYTDStats = () => {
       queryKey: ["running-ytd"],
       queryFn: async () => {
         const athleteId = "7e9ce9cd-46df-4a79-a086-4ec357ed1724";
-        const { data, error } = await vo2Get(`athletes/${athleteId}/metrics/running-ytd-volume`, {
-          provider: "strava",
-        });
+        const { data, error } = await vo2Get(`athletes/${athleteId}/metrics/running-ytd-volume`);
         if (error) throw new Error(error);
         return data as YTDResponse;
       },
