@@ -12,7 +12,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-  type TooltipProps,
+  type TooltipContentProps,
 } from "recharts";
 import useChartTheme from "../hooks/useChartTheme";
 import { formatDuration } from "../utils/format";
@@ -55,7 +55,7 @@ const ZONE_COLORS: Record<string, string> = {
   "5": "#ef4444", // Red
 };
 
-const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
+const CustomTooltip = ({ active, payload, label }: TooltipContentProps) => {
   const theme = useChartTheme();
 
   if (!active || !payload || !payload.length) {
@@ -186,7 +186,7 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>)
                   isAnimationActive={false}
                 >
                   {zoneData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
+                    <Cell key={`cell-${index}`} fill={entry.color ?? "#2563eb"} />
                   ))}
                 </Pie>
               </PieChart>

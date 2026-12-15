@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Area,
   Bar,
@@ -241,21 +241,17 @@ const CrossTrainingVolume = ({ volumeBySport, referenceWeeks = [] }: CrossTraini
     return null;
   }, [perSportSeries]);
 
-  const [selectedSport, setSelectedSport] = useState<CrossTrainingSport>(
-    () => firstSportWithData ?? "elliptical",
-  );
-
-  useEffect(() => {
-    if (!firstSportWithData) {
-      return;
+  const [userSelectedSport, setSelectedSport] = useState<CrossTrainingSport | null>(null);
+  const selectedSport = useMemo<CrossTrainingSport>(() => {
+    if (userSelectedSport) {
+      const selectedSeries =
+        userSelectedSport === "elliptical" ? perSportSeries.elliptical : perSportSeries.cycling;
+      if (selectedSeries.some((point) => point.movingHours > 0)) {
+        return userSelectedSport;
+      }
     }
-    const selectedSeries =
-      selectedSport === "elliptical" ? perSportSeries.elliptical : perSportSeries.cycling;
-    const hasData = selectedSeries.some((point) => point.movingHours > 0);
-    if (!hasData) {
-      setSelectedSport(firstSportWithData);
-    }
-  }, [firstSportWithData, perSportSeries, selectedSport]);
+    return firstSportWithData ?? "elliptical";
+  }, [userSelectedSport, perSportSeries, firstSportWithData]);
 
   if (!overallSeries.length) {
     return (
@@ -340,7 +336,7 @@ const CrossTrainingVolume = ({ volumeBySport, referenceWeeks = [] }: CrossTraini
                   fontSize: "0.875rem",
                 }}
                 labelStyle={{ color: "black" }}
-                formatter={(value: number | string, name) => {
+                formatter={(value, name) => {
                   const numericValue = typeof value === "number" ? value : Number(value);
                   if (
                     name === "ellipticalHours" ||
@@ -358,7 +354,7 @@ const CrossTrainingVolume = ({ volumeBySport, referenceWeeks = [] }: CrossTraini
                   if (name === "totalHours") {
                     return [formatDuration(numericValue * 3600), "Total"];
                   }
-                  return [value, name];
+                  return [value, name ?? ""];
                 }}
                 labelFormatter={(label) => `Week of ${label}`}
               />
@@ -494,7 +490,7 @@ const CrossTrainingVolume = ({ volumeBySport, referenceWeeks = [] }: CrossTraini
                       fontSize: "0.875rem",
                     }}
                     labelStyle={{ color: "black" }}
-                    formatter={(value: number | string) => {
+                    formatter={(value) => {
                       const numericValue = typeof value === "number" ? value : Number(value);
                       return [formatDuration(numericValue * 3600), "Time"];
                     }}
@@ -554,7 +550,7 @@ const CrossTrainingVolume = ({ volumeBySport, referenceWeeks = [] }: CrossTraini
                       fontSize: "0.875rem",
                     }}
                     labelStyle={{ color: "black" }}
-                    formatter={(value: number | string, name) => {
+                    formatter={(value, name) => {
                       const numericValue = typeof value === "number" ? value : Number(value);
                       if (name === "movingHours") {
                         return [formatDuration(numericValue * 3600), "Time"];
@@ -565,7 +561,7 @@ const CrossTrainingVolume = ({ volumeBySport, referenceWeeks = [] }: CrossTraini
                       if (name === "elevationM") {
                         return [`${Math.round(numericValue).toLocaleString()} m`, "Elevation gain"];
                       }
-                      return [value, name];
+                      return [value, name ?? ""];
                     }}
                     labelFormatter={(label) => `Week of ${label}`}
                   />
@@ -651,7 +647,7 @@ const CrossTrainingVolume = ({ volumeBySport, referenceWeeks = [] }: CrossTraini
                       fontSize: "0.875rem",
                     }}
                     labelStyle={{ color: "black" }}
-                    formatter={(value: number | string, name) => {
+                    formatter={(value, name) => {
                       const numericValue = typeof value === "number" ? value : Number(value);
                       if (name === "movingHours") {
                         return [formatDuration(numericValue * 3600), "Time"];
@@ -662,7 +658,7 @@ const CrossTrainingVolume = ({ volumeBySport, referenceWeeks = [] }: CrossTraini
                       if (name === "elevationM") {
                         return [`${Math.round(numericValue).toLocaleString()} m`, "Elevation gain"];
                       }
-                      return [value, name];
+                      return [value, name ?? ""];
                     }}
                     labelFormatter={(label) => `Week of ${label}`}
                   />

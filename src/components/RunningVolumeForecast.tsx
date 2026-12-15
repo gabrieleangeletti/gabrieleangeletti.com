@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Temporal } from "@js-temporal/polyfill";
-import type { DotProps } from "recharts";
+import type { DotItemDotProps } from "recharts";
 import {
   Area,
   AreaChart,
@@ -45,12 +45,16 @@ const RunningVolumeForecast = ({
   const [restFrequency, setRestFrequency] = useState(3);
   const [baselineInput, setBaselineInput] = useState(() => Number(baselineDistanceKm.toFixed(1)));
   const [baselineDirty, setBaselineDirty] = useState(false);
+  const [prevBaselineDistanceKm, setPrevBaselineDistanceKm] = useState(baselineDistanceKm);
 
-  useEffect(() => {
+  // Adjust state during render when the prop changes, per React docs
+  // (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes)
+  if (baselineDistanceKm !== prevBaselineDistanceKm) {
+    setPrevBaselineDistanceKm(baselineDistanceKm);
     if (!baselineDirty) {
       setBaselineInput(Number(baselineDistanceKm.toFixed(1)));
     }
-  }, [baselineDistanceKm, baselineDirty]);
+  }
 
   const forecastData = useMemo<ForecastPoint[]>(() => {
     if (!Number.isFinite(baselineInput) || baselineInput <= 0) {
@@ -93,10 +97,9 @@ const RunningVolumeForecast = ({
     [forecastData],
   );
 
-  const renderDot = (dotProps: DotProps) => {
-    const payload = (dotProps as DotProps & { payload: ForecastPoint }).payload as
-      | ForecastPoint
-      | undefined;
+  const renderDot = (dotProps: DotItemDotProps) => {
+    const payload = (dotProps as DotItemDotProps & { payload: ForecastPoint }).payload as
+      ForecastPoint | undefined;
 
     if (typeof dotProps.cx !== "number" || typeof dotProps.cy !== "number") {
       return <g key={dotProps.key} />;
@@ -274,11 +277,12 @@ const RunningVolumeForecast = ({
                       color: "black",
                     }}
                     labelStyle={{ color: "black" }}
-                    formatter={(value: number, _name, payload) => {
+                    formatter={(value, _name, payload) => {
                       if (payload?.payload?.isRestWeek) {
                         return ["Rest week", "Status"];
                       }
-                      return [`${value.toFixed(1)} km`, "Mileage"];
+                      const numericValue = typeof value === "number" ? value : Number(value);
+                      return [`${numericValue.toFixed(1)} km`, "Mileage"];
                     }}
                     labelFormatter={(label, payload) => {
                       const iso = payload?.[0]?.payload?.weekStartISO;

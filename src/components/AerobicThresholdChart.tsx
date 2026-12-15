@@ -6,7 +6,7 @@ import {
   LineChart,
   ResponsiveContainer,
   Tooltip,
-  type TooltipProps,
+  type TooltipContentProps,
   XAxis,
   YAxis,
 } from "recharts";
@@ -82,7 +82,7 @@ const formatTime = (seconds: number): string => {
   return `${mins}:${secs.toString().padStart(2, "0")}`;
 };
 
-const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
+const CustomTooltip = ({ active, payload }: TooltipContentProps) => {
   const theme = useChartTheme();
 
   if (!active || !payload || !payload.length) {
@@ -298,7 +298,7 @@ const AerobicThresholdChart = ({ data }: AerobicThresholdChartProps) => {
             />
             <Tooltip
               cursor={{ stroke: "rgba(59, 130, 246, 0.3)", strokeWidth: 2, strokeDasharray: "5 5" }}
-              content={<CustomTooltip />}
+              content={CustomTooltip}
             />
             <Legend
               wrapperStyle={{ fontSize: "0.75rem", paddingTop: 8 }}

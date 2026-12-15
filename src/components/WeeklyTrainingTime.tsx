@@ -117,7 +117,7 @@ const WeeklyTrainingTime = () => {
                   fontSize: "0.875rem",
                 }}
                 labelStyle={{ color: "black" }}
-                formatter={(value: number | string, _name, payload) => {
+                formatter={(value, _name, payload) => {
                   const point = payload?.payload as WeeklyTotalPoint | undefined;
                   const seconds =
                     point?.timeSeconds ??

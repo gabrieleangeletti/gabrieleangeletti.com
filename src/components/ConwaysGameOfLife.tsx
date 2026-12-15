@@ -210,6 +210,7 @@ const ConwaysGameOfLife = ({
         const cell = cellsRef.current[i]?.[j];
         if (cell) {
           const isAlive = gameState.grid[i]?.[j];
+          // eslint-disable-next-line react-hooks/immutability
           cell.material = isAlive ? alive : dead;
         }
       }
