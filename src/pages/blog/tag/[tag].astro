@@ -4,6 +4,8 @@ import AppShell from "../../../components/AppShell.astro";
 import { getCollection } from "astro:content";
 import { getTagColor } from "../util";
 
+export const prerender = true;
+
 export async function getStaticPaths() {
   const allEntries = await getCollection("blog");
   const publishedPosts = allEntries.filter((entry) => entry.data.status === "published");

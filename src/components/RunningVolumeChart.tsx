@@ -2,7 +2,6 @@ import { memo } from "react";
 import {
   Bar,
   CartesianGrid,
-  Cell,
   ComposedChart,
   Legend,
   Line,
@@ -91,6 +90,7 @@ const CustomTooltip = ({ active, payload, label }: TooltipContentProps) => {
         name: `Zone ${zone}`,
         value,
         color: ZONE_COLORS[zone],
+        fill: ZONE_COLORS[zone] ?? "#2563eb",
         percentage: totalHrTime > 0 ? ((value / totalHrTime) * 100).toFixed(0) : "0",
       }))
     : [];
@@ -184,11 +184,7 @@ const CustomTooltip = ({ active, payload, label }: TooltipContentProps) => {
                   stroke="none"
                   dataKey="value"
                   isAnimationActive={false}
-                >
-                  {zoneData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color ?? "#2563eb"} />
-                  ))}
-                </Pie>
+                />
               </PieChart>
             </div>
             <div style={{ flex: 1 }}>

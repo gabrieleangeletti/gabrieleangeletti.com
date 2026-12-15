@@ -5,6 +5,8 @@ import TableOfContents from "../../components/TableOfContents.astro";
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import { getTagColor } from "./util";
 
+export const prerender = true;
+
 export async function getStaticPaths() {
   const blogEntries = await getCollection("blog");
   const publishedPosts = blogEntries.filter(

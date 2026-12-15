@@ -118,7 +118,7 @@ const ConwaysGameOfLife = ({
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(800, 600);
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     rendererRef.current = renderer;
 
     mount.appendChild(renderer.domElement);

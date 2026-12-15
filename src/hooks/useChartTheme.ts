@@ -68,19 +68,11 @@ const useChartTheme = (): ChartThemeColors => {
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const handleMediaChange = () => updateTheme();
-    if (typeof media.addEventListener === "function") {
-      media.addEventListener("change", handleMediaChange);
-    } else if (typeof media.addListener === "function") {
-      media.addListener(handleMediaChange);
-    }
+    media.addEventListener("change", handleMediaChange);
 
     return () => {
       observer.disconnect();
-      if (typeof media.removeEventListener === "function") {
-        media.removeEventListener("change", handleMediaChange);
-      } else if (typeof media.removeListener === "function") {
-        media.removeListener(handleMediaChange);
-      }
+      media.removeEventListener("change", handleMediaChange);
     };
   }, []);
 

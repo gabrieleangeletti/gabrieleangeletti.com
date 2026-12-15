@@ -24,6 +24,11 @@ export default defineConfig({
     resolve: {
       dedupe: ["react", "react-dom"],
     },
+    build: {
+      // maplibre-gl and three are large client-only islands; raise the warning limit
+      // rather than splitting vendor libraries away from their single consumer.
+      chunkSizeWarningLimit: 1500,
+    },
   },
   output: "server",
 });
