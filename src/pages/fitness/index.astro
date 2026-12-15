@@ -5,6 +5,7 @@ import RunningVolume from "../../components/RunningVolume";
 import RunningEvents from "../../components/RunningEvents";
 import AerobicThreshold from "../../components/AerobicThreshold";
 import RunningYTDStats from "../../components/RunningYTDStats";
+import WeeklyTrainingTime from "../../components/WeeklyTrainingTime";
 import FitnessSignupModal from "../../components/FitnessSignupModal.astro";
 
 interface FitnessCard {
@@ -86,6 +87,16 @@ const knowledgeSections = ["Injury", "Training", "Recovery", "Health"]
                     </div>
                 </div>
                 <RunningVolume client:load showHeading={false} />
+            </div>
+
+            <div class="relative rounded-2xl bg-base-100/60 border border-base-content/5 p-6 md:p-8 shadow-lg backdrop-blur-md">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-xl font-bold text-base-content">Weekly Training Time</h3>
+                        <p class="text-sm text-base-content/50">Running plus cross-training, week by week.</p>
+                    </div>
+                </div>
+                <WeeklyTrainingTime client:load />
             </div>
         </section>
 

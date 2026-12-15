@@ -73,6 +73,7 @@ cypress/screenshots/
 
 # Cloudflare
 .wrangler
+.cloudflare
 .dev.vars*
 
 # Astro

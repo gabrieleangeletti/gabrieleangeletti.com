@@ -64,7 +64,7 @@ muscleGroups.forEach(group => {
 });
 
 const multiTargetExercises = Array.from(exerciseCounts.entries())
-  .filter(([_, groups]) => groups.length > 1)
+  .filter(([, groups]) => groups.length > 1)
   .sort((a, b) => b[1].length - a[1].length);
 ---
 
@@ -134,7 +134,7 @@ const multiTargetExercises = Array.from(exerciseCounts.entries())
                       <span class="font-medium text-base-content">{name}</span>
                       <span class="text-base-content/30">targets</span>
                       <div class="flex flex-wrap gap-2">
-                        {groups.map((group, i) => (
+                        {groups.map((group) => (
                           <span class:list={[
                             "text-xs font-medium px-2 py-1 rounded-full",
                             group === "Glute Minimus" && "bg-rose-500/10 text-rose-600",
@@ -171,7 +171,7 @@ const multiTargetExercises = Array.from(exerciseCounts.entries())
                     group.accentColor === "violet" && "bg-violet-500/10 text-violet-500",
                     group.accentColor === "sky" && "bg-sky-500/10 text-sky-500",
                   ]}>
-                    {group.name.split(" ")[1].charAt(0)}
+                    {group.name.split(" ")[1]?.charAt(0) ?? ""}
                   </div>
                   <div>
                     <h2 class="text-2xl font-bold text-base-content">{group.name}</h2>
@@ -183,7 +183,7 @@ const multiTargetExercises = Array.from(exerciseCounts.entries())
                 <div class="grid gap-4">
                   {group.exercises
                     .sort((a, b) => a.tier - b.tier)
-                    .map((exercise, i) => (
+                    .map((exercise) => (
                     <div class:list={[
                       "group relative overflow-hidden rounded-xl border transition-all duration-300",
                       "hover:shadow-lg hover:-translate-y-0.5",

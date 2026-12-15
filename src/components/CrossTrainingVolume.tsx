@@ -709,7 +709,9 @@ const CrossTrainingVolume = ({ volumeBySport, referenceWeeks = [] }: CrossTraini
                     dot={{ r: 2 }}
                   />
                 </ComposedChart>
-              ) : null}
+              ) : (
+                <></>
+              )}
             </ResponsiveContainer>
           ) : (
             <div className="flex h-full items-center justify-center text-base-content/60">

@@ -62,14 +62,14 @@ const AdventureMap = ({ data }: { data: Adventure[] }) => {
         source: sourceId,
         layout: { "line-join": "round", "line-cap": "round" },
         paint: {
-          "line-color": schemeCategory10[index % schemeCategory10.length],
+          "line-color": schemeCategory10[index % schemeCategory10.length] ?? "#1f77b4",
           "line-width": 4,
         },
       });
 
       map.on("mousemove", layerId, (e) => {
         map.getCanvas().style.cursor = "pointer";
-        const properties = e.features?.[0].properties;
+        const properties = e.features?.[0]?.properties;
         if (properties) {
           popup
             .setLngLat(e.lngLat)
@@ -99,6 +99,8 @@ const AdventureMap = ({ data }: { data: Adventure[] }) => {
     const mostRecentAdventure = data.sort(
       (a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime(),
     )[0];
+
+    if (!mostRecentAdventure) return;
 
     const map = new Map({
       container: "map",

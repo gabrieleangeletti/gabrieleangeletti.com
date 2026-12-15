@@ -13,6 +13,8 @@ export default [
     ignores: [
       "dist",
       ".astro",
+      ".cloudflare",
+      "wordpress-plugin",
       "eslint.config.js",
       "tailwind.config.js",
       "vite.config.ts",
@@ -78,6 +80,7 @@ export default [
       react: {
         version: "detect",
       },
+      "import/core-modules": ["astro:content", "cloudflare:workers"],
       "import/resolver": {
         typescript: {
           alwaysTryTypes: true,

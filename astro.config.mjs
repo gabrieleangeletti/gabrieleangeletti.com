@@ -11,8 +11,8 @@ export default defineConfig({
   integrations: [react(), mdx(), sitemap()],
   adapter: cloudflareAdapter({
     imageService: "compile",
-    platformProxy: {
-      enabled: true,
+    types: {
+      includeRuntime: false,
     },
   }),
   vite: {

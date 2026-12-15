@@ -68,7 +68,7 @@ const getInclineColor = (incline: number): string => {
   const closest = sortedKeys.reduce((prev, curr) =>
     Math.abs(curr - incline) < Math.abs(prev - incline) ? curr : prev,
   );
-  return INCLINE_COLORS[closest];
+  return INCLINE_COLORS[closest] ?? "#84cc16";
 };
 
 const formatDate = (isoDate: string): string => {

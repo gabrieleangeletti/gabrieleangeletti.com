@@ -62,7 +62,7 @@ const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>)
     return null;
   }
 
-  const dataPoint = payload[0].payload as RunningVolumePoint;
+  const dataPoint = payload[0]!.payload as RunningVolumePoint;
 
   const getFormattedDistancePrevWeek = () => {
     const change = dataPoint.previousWeekDistanceChange;

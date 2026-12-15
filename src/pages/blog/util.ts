@@ -8,7 +8,7 @@ export const getTagColor = (tag: string) => {
   }
 
   const index = Math.abs(hash) % schemePastel2.length;
-  const backgroundColor = schemePastel2[index];
+  const backgroundColor = schemePastel2[index] ?? "#ffffff";
 
   const color = rgb(backgroundColor);
   const luminance = (0.299 * color.r + 0.587 * color.g + 0.114 * color.b) / 255;

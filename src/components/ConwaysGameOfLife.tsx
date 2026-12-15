@@ -44,7 +44,7 @@ const ConwaysGameOfLife = ({
     for (let i = 0; i < height; i++) {
       newGrid[i] = [];
       for (let j = 0; j < width; j++) {
-        newGrid[i][j] = Math.random() < initialDensity;
+        newGrid[i]![j] = Math.random() < initialDensity;
       }
     }
     return newGrid;
@@ -69,18 +69,18 @@ const ConwaysGameOfLife = ({
               const nj = j + dj;
 
               if (ni >= 0 && ni < height && nj >= 0 && nj < width) {
-                if (grid[ni][nj]) neighbors++;
+                if (grid[ni]?.[nj]) neighbors++;
               }
             }
           }
 
           // Apply rules
-          if (grid[i][j]) {
+          if (grid[i]?.[j]) {
             // Live cell
-            newGrid[i][j] = neighbors === 2 || neighbors === 3;
+            newGrid[i]![j] = neighbors === 2 || neighbors === 3;
           } else {
             // Dead cell
-            newGrid[i][j] = neighbors === 3;
+            newGrid[i]![j] = neighbors === 3;
           }
         }
       }
@@ -151,7 +151,7 @@ const ConwaysGameOfLife = ({
         cell.castShadow = true;
         cell.receiveShadow = true;
         scene.add(cell);
-        cells[i][j] = cell;
+        cells[i]![j] = cell;
       }
     }
     cellsRef.current = cells;
@@ -207,9 +207,10 @@ const ConwaysGameOfLife = ({
 
     for (let i = 0; i < height; i++) {
       for (let j = 0; j < width; j++) {
-        if (cellsRef.current[i] && cellsRef.current[i][j]) {
-          const isAlive = gameState.grid[i][j];
-          cellsRef.current[i][j].material = isAlive ? alive : dead;
+        const cell = cellsRef.current[i]?.[j];
+        if (cell) {
+          const isAlive = gameState.grid[i]?.[j];
+          cell.material = isAlive ? alive : dead;
         }
       }
     }

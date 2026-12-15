@@ -11,7 +11,7 @@ const AdventureMapSidebar = ({ data }: { data: Adventure[] }) => {
   )[0];
 
   const [activeAdventureName, setActiveAdventureName] = useState<string | null>(
-    mostRecentAdventure.name,
+    mostRecentAdventure?.name ?? null,
   );
 
   const handleSelectAdventure = (adventure: Adventure) => {

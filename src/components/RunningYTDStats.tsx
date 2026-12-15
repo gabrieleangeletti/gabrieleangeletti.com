@@ -1,8 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect, useMemo } from "react";
 import { type IconType } from "react-icons";
-import { TbActivity, TbClock, TbMountain } from "react-icons/tb";
+import { TbActivity, TbClock, TbClockHour4, TbMountain } from "react-icons/tb";
 import { client, vo2Get } from "../utils/api";
+import {
+  ATHLETE_ID,
+  CROSS_TRAINING_SPORTS,
+  type TrainingVolumeData,
+} from "../hooks/useTrainingVolume";
 
 interface AthleteTotalRunningVolume {
   totalDistanceMeters: number;
@@ -132,14 +137,32 @@ const generateFunFacts = (distanceMeters: number, elevationMeters: number): stri
 };
 
 const RunningYTDStats = () => {
+  const currentYear = new Date().getFullYear();
+
   const { data, isPending, isError } = useQuery(
     {
       queryKey: ["running-ytd"],
       queryFn: async () => {
-        const athleteId = "7e9ce9cd-46df-4a79-a086-4ec357ed1724";
-        const { data, error } = await vo2Get(`athletes/${athleteId}/metrics/running-ytd-volume`);
+        const { data, error } = await vo2Get(`athletes/${ATHLETE_ID}/metrics/running-ytd-volume`);
         if (error) throw new Error(error);
         return data as YTDResponse;
+      },
+      staleTime: 1000 * 60 * 30, // 30 minutes
+    },
+    client,
+  );
+
+  const { data: crossTrainingData, isPending: isCrossTrainingPending } = useQuery(
+    {
+      queryKey: ["cross-training-ytd", currentYear],
+      queryFn: async () => {
+        const { data, error } = await vo2Get(`athletes/${ATHLETE_ID}/metrics/volume`, {
+          frequency: "week",
+          sport: [...CROSS_TRAINING_SPORTS],
+          startDate: `${currentYear}-01-01`,
+        });
+        if (error) throw new Error(error);
+        return data as TrainingVolumeData;
       },
       staleTime: 1000 * 60 * 30, // 30 minutes
     },
@@ -166,8 +189,16 @@ const RunningYTDStats = () => {
   };
 
   const volume = data?.volume;
-  const currentYear = new Date().getFullYear();
   const { hours, minutes } = getDurationUnits(volume?.totalMovingTimeSeconds || 0);
+
+  const crossTrainingSeconds = CROSS_TRAINING_SPORTS.reduce((total, sport) => {
+    const entries = crossTrainingData?.data?.[sport] ?? [];
+    return total + entries.reduce((sum, entry) => sum + entry.totalMovingTimeSeconds, 0);
+  }, 0);
+
+  const totalTrainingTime = getDurationUnits(
+    (volume?.totalMovingTimeSeconds ?? 0) + crossTrainingSeconds,
+  );
 
   const funFacts = useMemo(() => {
     if (!volume) return [];
@@ -191,7 +222,15 @@ const RunningYTDStats = () => {
     return () => clearInterval(interval);
   }, [funFacts.length]);
 
-  const StatItem = ({ Icon, label, value, sub, colorClass, delayClass }: StatItem) => (
+  const StatItem = ({
+    Icon,
+    label,
+    value,
+    sub,
+    colorClass,
+    delayClass,
+    isLoading = isPending,
+  }: StatItem & { isLoading?: boolean }) => (
     <div
       className={`flex flex-col items-start gap-1 group animate-in fade-in slide-in-from-bottom-4 duration-700 ${delayClass}`}
     >
@@ -201,7 +240,7 @@ const RunningYTDStats = () => {
           {label}
         </span>
       </div>
-      {isPending ? (
+      {isLoading ? (
         <div className="h-10 w-24 bg-base-content/5 animate-pulse rounded" />
       ) : (
         <div className="flex items-baseline gap-1">
@@ -223,7 +262,7 @@ const RunningYTDStats = () => {
           </span>
         </div>
 
-        <div className="flex-1 grid grid-cols-3 gap-4 md:gap-12 border-t md:border-t-0 border-base-content/5 pt-4 md:pt-0">
+        <div className="flex-1 grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8 border-t md:border-t-0 border-base-content/5 pt-4 md:pt-0">
           <StatItem
             Icon={TbActivity}
             label="Distance"
@@ -242,11 +281,20 @@ const RunningYTDStats = () => {
           />
           <StatItem
             Icon={TbClock}
-            label="Time"
+            label="Running Time"
             value={hours}
             sub={`h ${minutes}m`}
             colorClass="text-orange-400"
             delayClass="delay-300"
+          />
+          <StatItem
+            Icon={TbClockHour4}
+            label="Total Time"
+            value={totalTrainingTime.hours}
+            sub={`h ${totalTrainingTime.minutes}m`}
+            colorClass="text-violet-500"
+            delayClass="delay-500"
+            isLoading={isPending || isCrossTrainingPending}
           />
         </div>
       </div>

@@ -1,76 +1,18 @@
 import { useMemo, useState } from "react";
-import { Temporal } from "@js-temporal/polyfill";
-import { useQuery } from "@tanstack/react-query";
 import RunningVolumeChart, { type RunningVolumePoint } from "./RunningVolumeChart";
 import RunningVolumeForecast from "./RunningVolumeForecast";
 import CrossTrainingVolume from "./CrossTrainingVolume";
-import { client, vo2Get } from "../utils/api";
+import { useTrainingVolume } from "../hooks/useTrainingVolume";
 import { formatWeek } from "../utils/format";
-
-interface RunningVolumeData {
-  data: {
-    [sport: string]: {
-      period: string;
-      activityCount: number;
-      totalDistanceMeters: number;
-      totalElapsedTimeSeconds: number;
-      totalMovingTimeSeconds: number;
-      totalElevationGainMeters: number;
-      longest: {
-        elapsedTimeSeconds: number;
-        movingTimeSeconds: number;
-        distanceMeters: number;
-        elevationGainMeters: number;
-      };
-      hrZoneDistribution: {
-        "1": number;
-        "2": number;
-        "3": number;
-        "4": number;
-        "5": number;
-      } | null;
-    }[];
-  };
-  frequency: string;
-  provider: string;
-  sports: string[];
-  startDate: string;
-  userId: string;
-}
 
 interface RunningVolumeProps {
   showHeading?: boolean;
 }
 
-const crossTrainingSports = ["elliptical", "cycling", "hiking"];
-
 const RunningVolume = ({ showHeading = true }: RunningVolumeProps) => {
   const [monthsBack, setMonthsBack] = useState(3);
 
-  const { data, isPending, isError, error } = useQuery(
-    {
-      queryKey: ["running-volume", monthsBack],
-      queryFn: async () => {
-        const athleteId = "7e9ce9cd-46df-4a79-a086-4ec357ed1724";
-
-        const now = Temporal.Now.plainDateISO();
-        const startDate = now.subtract({ months: monthsBack });
-
-        const { data, error } = await vo2Get(`athletes/${athleteId}/metrics/volume`, {
-          frequency: "week",
-          sport: ["running", "trail-running", ...crossTrainingSports],
-          startDate: startDate.toString(),
-        });
-        if (error) {
-          throw new Error(error);
-        }
-
-        return data as RunningVolumeData;
-      },
-      staleTime: 1000 * 60 * 10,
-    },
-    client,
-  );
+  const { data, isPending, isError, error } = useTrainingVolume(monthsBack);
 
   const chartData = useMemo<RunningVolumePoint[]>(() => {
     if (!data?.data) {
@@ -133,7 +75,7 @@ const RunningVolume = ({ showHeading = true }: RunningVolumeProps) => {
         let previousWeekElevationChange = 0;
 
         if (index > 0) {
-          const previousWeek = mergedData[index - 1];
+          const previousWeek = mergedData[index - 1]!;
 
           if (previousWeek.totalElapsedTimeSeconds > 0) {
             previousWeekTimeChange =

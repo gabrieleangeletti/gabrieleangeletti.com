@@ -57,12 +57,6 @@ const upcomingEvents: RunningEvent[] = [
   },
 ];
 
-const formatter = new Intl.DateTimeFormat("en", {
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-});
-
 const formatWeeksLabel = (weeksUntil: number): string => {
   if (weeksUntil <= 0) return "This week";
   if (weeksUntil === 1) return "1 week";

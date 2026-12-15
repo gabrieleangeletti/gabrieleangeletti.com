@@ -99,7 +99,7 @@ const RunningVolumeForecast = ({
       | undefined;
 
     if (typeof dotProps.cx !== "number" || typeof dotProps.cy !== "number") {
-      return null;
+      return <g key={dotProps.key} />;
     }
 
     if (payload?.isRestWeek) {
